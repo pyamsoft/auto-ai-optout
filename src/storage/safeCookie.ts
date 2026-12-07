@@ -1,5 +1,7 @@
 import type { Logger } from "../logger/logger.ts";
 
+const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
+
 export interface CookieUpdater {
   ensureCookie: (key: string, value: unknown) => CookieUpdaterBuilder;
 }
@@ -49,7 +51,9 @@ export const safeCookieUpdater = function (
 
       try {
         logger.log(`Set cookie: key=${key} value=${value}`);
-        cookieSetter(`${key}=${value}`);
+        cookieSetter(
+          `${key}=${value}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax; Secure`,
+        );
       } catch (e) {
         logger.error(e, "Unable to set cookie:", key);
       }

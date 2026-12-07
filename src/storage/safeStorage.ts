@@ -38,10 +38,9 @@ export const safeAccessStorage = function <T extends Storage>(
     },
     removeItem(key: string) {
       try {
-        return storage.removeItem(key);
+        storage.removeItem(key);
       } catch (e) {
         logger.error(e, "Unable to removeItem from storage:", key);
-        return null;
       }
     },
     setItem(key: string, value: string) {
