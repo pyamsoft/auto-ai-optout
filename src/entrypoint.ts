@@ -25,9 +25,7 @@ const createCookieUpdater = function (
   logger: Logger,
 ): CookieUpdater | undefined {
   try {
-    // Intentional self assign to test if we can read and write to document.cookie
-    // eslint-disable-next-line no-self-assign
-    document.cookie = document.cookie;
+    void document.cookie;
   } catch (e) {
     logger.error(e, "Could not safely read from document.cookie");
     return undefined;
