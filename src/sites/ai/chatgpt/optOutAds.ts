@@ -1,13 +1,32 @@
 import type { CookieUpdater } from "../../../storage/safeCookie.ts";
 
-const OPT_OUT_KEYS = new Map([
+const OPT_OUT_KEYS = new Map<string, Record<string, unknown>>([
   [
     "oai/apps/noAuthAdsControls",
-    JSON.stringify({
+    {
       personalizationEnabled: false,
-    }),
+    },
   ],
 ]);
+
+const parseExistingObject = function (
+  raw: string | null,
+): Record<string, unknown> {
+  if (!raw) {
+    return {};
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    return {};
+  }
+
+  return {};
+};
 
 export const optOutAds = function (
   safeCookie: CookieUpdater,
@@ -15,7 +34,8 @@ export const optOutAds = function (
 ) {
   // Old location in Local storage
   for (const [key, value] of OPT_OUT_KEYS) {
-    safeStorage.setItem(key, value);
+    const existing = parseExistingObject(safeStorage.getItem(key));
+    safeStorage.setItem(key, JSON.stringify({ ...existing, ...value }));
   }
 
   // New location in document.cookie
